@@ -1,0 +1,21 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache and packaging
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+*.spec
+
+# Local configuration and downloads (the earlier code kept them in the program folder)
+config.json
+config.json.tmp
+download/
+
+# Editors
+.vscode/
+.idea/

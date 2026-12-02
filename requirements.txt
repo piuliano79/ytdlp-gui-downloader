@@ -1,0 +1,3 @@
+# The app itself uses only the Python standard library (with Tkinter).
+# This installs yt-dlp in the same environment; skip it if yt-dlp is already installed.
+yt-dlp

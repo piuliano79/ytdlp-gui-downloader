@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ytdlp-gui-downloader"
+dynamic = ["version"]
+description = "Desktop GUI for yt-dlp: batch queue, playlists, video or MP3"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "GPL-3.0-or-later"}
+authors = [{name = "Paolo Iuliano"}]
+classifiers = [
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Environment :: X11 Applications",
+    "Environment :: Win32 (MS Windows)",
+    "Topic :: Multimedia :: Video",
+]
+dependencies = []
+
+[project.optional-dependencies]
+yt-dlp = ["yt-dlp"]
+
+[project.urls]
+Homepage = "https://github.com/piuliano79/ytdlp-gui-downloader"
+Issues = "https://github.com/piuliano79/ytdlp-gui-downloader/issues"
+
+[project.gui-scripts]
+ytdlp-gui = "ytdlp_gui.__main__:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "ytdlp_gui.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["ytdlp_gui*"]
+
+[tool.setuptools.package-data]
+ytdlp_gui = ["data/*.png"]

@@ -1,0 +1,5 @@
+-r requirements.txt
+# to build a single-file executable (see README)
+pyinstaller>=6.0
+# to regenerate docs/screenshot.png
+Pillow
