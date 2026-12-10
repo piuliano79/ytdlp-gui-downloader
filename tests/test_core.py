@@ -69,6 +69,36 @@ class TestCommands(unittest.TestCase):
             self.assertIsNone(core.resolve_executable(os.path.join(d, "missing")))
             self.assertIsNone(core.resolve_executable(""))
 
+    def test_app_dir(self):
+        self.assertIsNone(core.app_dir())  # running from Python
+        with mock.patch.object(core.sys, "frozen", True, create=True), \
+                mock.patch.object(core.sys, "executable", os.path.join(os.sep, "apps", "ytdlp-gui.exe")):
+            self.assertEqual(core.app_dir(), os.path.join(os.sep, "apps"))
+
+    def test_tools_next_to_frozen_executable(self):
+        with tempfile.TemporaryDirectory() as app, tempfile.TemporaryDirectory() as empty:
+            exe = os.path.join(app, "yt-dlp")
+            for name in ("yt-dlp", "ffmpeg"):
+                with open(os.path.join(app, name), "w") as f:
+                    f.write("#!/bin/sh\n")
+                os.chmod(os.path.join(app, name), 0o755)
+            with mock.patch.dict(os.environ, {"PATH": empty}):
+                self.assertIsNone(core.resolve_executable("yt-dlp"))
+                self.assertFalse(core.ffmpeg_available(None))
+                with mock.patch.object(core, "app_dir", return_value=app):
+                    self.assertEqual(core.resolve_executable("yt-dlp"), exe)
+                    self.assertTrue(core.ffmpeg_available(None))
+                    # ffmpeg next to yt-dlp: yt-dlp finds it by itself
+                    self.assertIsNone(core.ffmpeg_location(exe))
+                    # yt-dlp somewhere else: point it to the program's folder
+                    self.assertEqual(core.ffmpeg_location(os.path.join(empty, "yt-dlp")), app)
+
+    def test_download_cmd_ffmpeg_location(self):
+        cmd = core.build_download_cmd("y", "https://a/b", "/out", core.MODE_MP3, ffmpeg_dir="/apps")
+        self.assertEqual(cmd[cmd.index("--ffmpeg-location") + 1], "/apps")
+        self.assertEqual(cmd[-2:], ["--", "https://a/b"])
+        self.assertNotIn("--ffmpeg-location", core.build_download_cmd("y", "https://a/b", "/out", core.MODE_MP3))
+
 
 class TestFormatting(unittest.TestCase):
     def test_duration(self):

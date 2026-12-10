@@ -34,7 +34,7 @@ and links are always passed to yt-dlp after `--`, so text in the clipboard can n
 - Python ≥ 3.10 with Tkinter (on Debian/Ubuntu: `sudo apt install python3-tk`)
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp#installation): in PATH, or choose its executable in the app
 - [ffmpeg](https://ffmpeg.org/download.html): needed for MP3 and to merge the best video and audio streams.
-  On Windows it can also sit in the same folder as `yt-dlp.exe`.
+  On Windows it can also sit in the same folder as `yt-dlp.exe` or as `ytdlp-gui.exe`.
 
 Keep yt-dlp up to date (`yt-dlp -U`, or `pip install -U yt-dlp`): sites change often and old versions stop working.
 
@@ -80,12 +80,18 @@ A `config.json` left in the program folder by the earlier code is imported at th
 
 ## Building a Windows executable
 
+On Windows, from the source folder:
+
 ```bash
 pip install -r requirements-dev.txt
-pyinstaller --onefile --windowed --name ytdlp-gui --add-data "ytdlp_gui/data;ytdlp_gui/data" app.py
+pyinstaller ytdlp-gui.spec
 ```
 
-`yt-dlp.exe` and `ffmpeg.exe` are not included: put them next to the program, or in PATH.
+The result is a single file, `dist\ytdlp-gui.exe`, with the program icon and its version number.
+The recipe is in [`ytdlp-gui.spec`](ytdlp-gui.spec).
+
+`yt-dlp.exe` and `ffmpeg.exe` are not included: put them in the same folder as `ytdlp-gui.exe`, or in PATH.
+The program looks for them there first, and passes that folder to yt-dlp so it finds ffmpeg too.
 
 ## Tests
 

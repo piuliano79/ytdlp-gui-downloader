@@ -516,7 +516,8 @@ class YtDlpGui:
         mode = self.download_mode_var.get()
         if mode == MODE_MP3 and not core.ffmpeg_available(exe):
             if not messagebox.askyesno("ffmpeg not found",
-                                       "MP3 conversion needs ffmpeg, which was not found in PATH or next to yt-dlp.\n\n"
+                                       "MP3 conversion needs ffmpeg, which was not found in PATH,\n"
+                                       "next to yt-dlp or next to this program.\n\n"
                                        "Start anyway?", default=messagebox.NO):
                 return
 
@@ -623,7 +624,7 @@ class YtDlpGui:
         self.call_ui(self._on_queue_finished)
 
     def _download_one(self, iid, data, exe, out_dir, mode):
-        cmd = core.build_download_cmd(exe, data["url"], out_dir, mode)
+        cmd = core.build_download_cmd(exe, data["url"], out_dir, mode, core.ffmpeg_location(exe))
         title_known = data["title"] != data["url"]
         try:
             proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=1,

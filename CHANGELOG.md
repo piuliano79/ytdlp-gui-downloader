@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- `ytdlp-gui.spec`: repeatable PyInstaller build of the Windows executable (`pyinstaller ytdlp-gui.spec`),
+  with the program icon (`ytdlp_gui/data/icon.ico`) and version information.
+
+### Changed
+- The Windows executable finds `yt-dlp.exe` and `ffmpeg.exe` placed in its own folder, even when it is started
+  from a shortcut with another working folder; ffmpeg found there is passed to yt-dlp with `--ffmpeg-location`.
+
 ## [0.0.1] - 2026-12-02
 
 First public release.

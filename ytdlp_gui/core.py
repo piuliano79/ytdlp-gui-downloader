@@ -99,8 +99,10 @@ def build_metadata_cmd(exe, url):
     return [exe, "--no-playlist", "-J", "--", url]
 
 
-def build_download_cmd(exe, url, out_dir, mode):
+def build_download_cmd(exe, url, out_dir, mode, ffmpeg_dir=None):
     cmd = [exe, "--no-playlist", "--newline", "-o", os.path.join(out_dir, OUTPUT_TEMPLATE)]
+    if ffmpeg_dir:
+        cmd += ["--ffmpeg-location", ffmpeg_dir]
     if mode == MODE_MP3:
         cmd += ["-x", "--audio-format", "mp3"]
     return cmd + ["--", url]
@@ -110,32 +112,55 @@ def default_exe_name():
     return "yt-dlp.exe" if os.name == "nt" else "yt-dlp"
 
 
+def app_dir():
+    """Folder of the Windows executable built with PyInstaller, where yt-dlp.exe and ffmpeg.exe can sit.
+    None when running from Python."""
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(os.path.abspath(sys.executable))
+    return None
+
+
+def _runnable(path):
+    return os.path.isfile(path) and os.access(path, os.X_OK)
+
+
 def resolve_executable(path):
     """Full path of the yt-dlp executable, or None if it cannot be run.
 
-    Accepts a full path or a bare command name looked up in PATH.
+    Accepts a full path, or a bare command name looked up next to the program's executable (see app_dir())
+    and then in PATH.
     """
     path = (path or "").strip()
     if not path:
         return None
     path = os.path.expanduser(path)
-    if os.path.isfile(path) and os.access(path, os.X_OK):
+    if _runnable(path):
         return os.path.abspath(path)
     if os.sep not in path and (os.altsep is None or os.altsep not in path):
+        folder = app_dir()
+        if folder and _runnable(os.path.join(folder, path)):
+            return os.path.join(folder, path)
         return shutil.which(path)
     return None
 
 
+def _ffmpeg_in(folder):
+    return bool(folder) and any(os.path.isfile(os.path.join(folder, n)) for n in ("ffmpeg", "ffmpeg.exe"))
+
+
+def ffmpeg_location(exe_path):
+    """Folder to pass to yt-dlp with --ffmpeg-location, or None when yt-dlp finds ffmpeg by itself
+    (in PATH or next to yt-dlp) or ffmpeg is nowhere."""
+    if shutil.which("ffmpeg") or (exe_path and _ffmpeg_in(os.path.dirname(exe_path))):
+        return None
+    folder = app_dir()
+    return folder if _ffmpeg_in(folder) else None
+
+
 def ffmpeg_available(exe_path):
-    """ffmpeg is in PATH, or next to yt-dlp (where the Windows build looks for it)."""
-    if shutil.which("ffmpeg"):
-        return True
-    if exe_path:
-        folder = os.path.dirname(exe_path)
-        for name in ("ffmpeg", "ffmpeg.exe"):
-            if os.path.isfile(os.path.join(folder, name)):
-                return True
-    return False
+    """ffmpeg is in PATH, next to yt-dlp, or next to the program's executable (see app_dir())."""
+    return bool(shutil.which("ffmpeg") or (exe_path and _ffmpeg_in(os.path.dirname(exe_path)))
+                or ffmpeg_location(exe_path))
 
 
 # --- processes -------------------------------------------------------------------

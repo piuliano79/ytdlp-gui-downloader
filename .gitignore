@@ -10,6 +10,7 @@ __pycache__/
 build/
 dist/
 *.spec
+!ytdlp-gui.spec
 
 # Local configuration and downloads (the earlier code kept them in the program folder)
 config.json
